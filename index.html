@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Волшебный уголок Евы 🐱🐵✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js для милых звуковых эффектов без внешних ссылок -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka, Rubick/Nunito/Quicksand с поддержкой кириллицы -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Rubik', 'sans-serif'],
+                        'body': ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        pinky: {
+                            50: '#fff0f6',
+                            100: '#ffdeeb',
+                            200: '#fcc2d7',
+                            300: '#faa2c1',
+                            400: '#f783ac',
+                            500: '#f06595',
+                            600: '#e64980',
+                        },
+                        banana: {
+                            100: '#fff9db',
+                            200: '#fff3bf',
+                            300: '#ffec99',
+                            400: '#ffe066',
+                            500: '#fcc419',
+                        },
+                        mint: {
+                            100: '#e6fcf5',
+                            200: '#c3fae8',
+                            300: '#96f2d7',
+                            400: '#63e6be',
+                        },
+                        lavender: {
+                            100: '#f3f0ff',
+                            200: '#e5dbff',
+                            300: '#d0bfff',
+                            400: '#b197fc',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fff0f6 0%, #f3f0ff 50%, #fff9db 100%);
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Rubik', sans-serif;
+        }
+
+        /* Милые анимации */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        @keyframes bounce-gentle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        @keyframes heart-float {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-80px) scale(1.3); opacity: 0; }
+        }
+
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        .animate-wiggle:hover {
+            animation: wiggle 0.4s ease-in-out infinite;
+        }
+
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: heart-float 1s ease-out forwards;
+            font-size: 1.5rem;
+        }
+
+        /* Кнопки в стиле Kawaii */
+        .btn-kawaii {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+        }
+        .btn-kawaii:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 rgba(0, 0, 0, 0.12);
+        }
+        .btn-kawaii:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        /* Стилизация Canvas игр */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 1.25rem;
+            touch-action: none;
+        }
+
+        /* Активная вкладка */
+        .tab-active {
+            background-color: #f06595 !important;
+            color: white !important;
+            transform: scale(1.05);
+        }
+
+        /* Декоративный фон */
+        .bg-pattern {
+            background-image: radial-gradient(#faa2c1 1.5px, transparent 1.5px), radial-gradient(#fcc419 1.5px, #fff0f6 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen text-gray-700 flex flex-col">
+
+    <!-- Плавающие декоративные элементы на фоне -->
+    <div id="floating-bg-items" class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-40"></div>
+
+    <!-- Шапка / Панель навигации -->
+    <header class="relative z-10 max-w-6xl mx-auto w-full px-4 pt-6 pb-2">
+        <div class="bg-white/90 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-pinky-200 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-center md:text-left">
+                <div class="text-4xl sm:text-5xl animate-float cursor-pointer" onclick="playCuteSound('meow'); spawnHearts(event)">🐱</div>
+                <div>
+                    <h1 class="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-pinky-500 via-purple-500 to-amber-500 bg-clip-text text-transparent">
+                        Волшебный уголок Евы
+                    </h1>
+                    <p class="text-sm sm:text-base font-semibold text-pinky-500">Полный котиков, обезьянок, романтики и веселья! ✨</p>
+                </div>
+                <div class="text-4xl sm:text-5xl animate-float cursor-pointer" style="animation-delay: 1s;" onclick="playCuteSound('monkey'); spawnHearts(event)">🐵</div>
+            </div>
+
+            <!-- Счётчик нежностей и кнопка звука -->
+            <div class="flex items-center gap-3">
+                <div class="bg-pinky-100 border-2 border-pinky-300 px-4 py-2 rounded-2xl flex items-center gap-2 shadow-inner">
+                    <span class="text-xl">💖</span>
+                    <span class="font-display font-bold text-pinky-600 text-lg" id="love-counter">0</span>
+                    <span class="text-xs font-bold text-pinky-500 uppercase hidden sm:inline">Нежностей</span>
+                </div>
+                <button id="sound-toggle" onclick="toggleSound()" class="btn-kawaii bg-banana-300 hover:bg-banana-400 text-amber-900 font-bold p-3 rounded-2xl border-2 border-amber-400 flex items-center gap-1" title="Включить/выключить звук">
+                    <span id="sound-icon" class="text-xl">🔊</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Меню вкладок -->
+        <nav class="flex flex-wrap justify-center gap-2 sm:gap-4 mt-6">
+            <button onclick="switchSection('amiguinhos')" id="nav-amiguinhos" class="tab-active btn-kawaii bg-white text-pinky-600 font-display font-bold px-5 py-3 rounded-2xl border-2 border-pinky-200 text-base sm:text-lg flex items-center gap-2">
+                <span>🐾</span> Друзья Евы
+            </button>
+            <button onclick="switchSection('jogos')" id="nav-jogos" class="btn-kawaii bg-white text-purple-600 font-display font-bold px-5 py-3 rounded-2xl border-2 border-purple-200 text-base sm:text-lg flex items-center gap-2">
+                <span>🎮</span> Игровой зал
+            </button>
+            <button onclick="switchSection('recadinhos')" id="nav-recadinhos" class="btn-kawaii bg-white text-amber-600 font-display font-bold px-5 py-3 rounded-2xl border-2 border-amber-200 text-base sm:text-lg flex items-center gap-2">
+                <span>💌</span> Коробочка сюрпризов
+            </button>
+            <button onclick="switchSection('romance')" id="nav-romance" class="btn-kawaii bg-white text-rose-600 font-display font-bold px-5 py-3 rounded-2xl border-2 border-rose-200 text-base sm:text-lg flex items-center gap-2">
+                <span>🌹</span> Романтический уголок
+            </button>
+        </nav>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="relative z-10 flex-grow max-w-6xl mx-auto w-full px-4 py-6">
+
+        <!-- РАЗДЕЛ 1: ДРУЗЬЯ ЕВЫ (ИНТЕРАКТИВНЫЕ КОТИКИ И ОБЕЗЬЯНКИ) -->
+        <section id="section-amiguinhos" class="space-y-6">
+            <div class="bg-white/85 backdrop-blur-sm rounded-3xl p-6 border-4 border-pinky-200 shadow-lg text-center">
+                <h2 class="text-2xl sm:text-3xl font-bold text-pinky-600 mb-2">Привет, Ева! Нажимай на зверят, чтобы погладить их! 💕</h2>
+                <p class="text-gray-600 font-medium">У каждого котика и обезьянки есть свой милый голосок, и они обожают твою ласку!</p>
+            </div>
+
+            <!-- Сетка милых зверят -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="pets-grid">
+                <!-- Карточки генерируются через JS -->
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 2: ИГРОВОЙ ЗАЛ -->
+        <section id="section-jogos" class="hidden space-y-6">
+            <!-- Выбор игры -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-3xl p-4 sm:p-6 border-4 border-purple-200 shadow-lg">
+                <h2 class="text-2xl sm:text-3xl font-bold text-center text-purple-600 mb-4">Выбери игру для Евы! 🌟</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="selectGame('catcher')" id="btn-game-catcher" class="btn-kawaii bg-pinky-400 text-white font-display font-bold py-3 px-4 rounded-2xl border-2 border-pinky-500 flex items-center justify-center gap-2 text-lg">
+                        <span>🐱</span> Поймай котиков
+                    </button>
+                    <button onclick="selectGame('monkey')" id="btn-game-monkey" class="btn-kawaii bg-banana-300 text-amber-900 font-display font-bold py-3 px-4 rounded-2xl border-2 border-amber-400 flex items-center justify-center gap-2 text-lg">
+                        <span>🐵</span> Обезьянка-прыгунья
+                    </button>
+                    <button onclick="selectGame('memory')" id="btn-game-memory" class="btn-kawaii bg-mint-300 text-teal-900 font-display font-bold py-3 px-4 rounded-2xl border-2 border-teal-400 flex items-center justify-center gap-2 text-lg">
+                        <span>🃏</span> Милая память
+                    </button>
+                </div>
+            </div>
+
+            <!-- ИГРА 1: ПОЙМАЙ КОТИКОВ И РОЗЫ (CANVAS) -->
+            <div id="game-container-catcher" class="bg-white rounded-3xl p-4 sm:p-6 border-4 border-pinky-300 shadow-xl flex flex-col items-center">
+                <div class="w-full flex flex-wrap justify-between items-center mb-3 gap-2">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-pinky-600">🐱 Корзинка котиков Евы</h3>
+                        <p class="text-xs sm:text-sm text-gray-500">Двигай корзинку (пальцем, мышкой или стрелками), чтобы ловить котиков, розы и сердечки!</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="bg-pinky-100 px-4 py-1.5 rounded-xl font-display font-bold text-pinky-600">
+                            Очки: <span id="catcher-score">0</span>
+                        </div>
+                        <div class="bg-amber-100 px-4 py-1.5 rounded-xl font-display font-bold text-amber-600">
+                            Рекорд: <span id="catcher-best">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Адаптивный контейнер Canvas -->
+                <div class="relative w-full max-w-2xl h-[360px] sm:h-[420px] bg-gradient-to-b from-sky-100 to-pinky-50 rounded-2xl border-4 border-pinky-200 overflow-hidden shadow-inner">
+                    <canvas id="catcherCanvas"></canvas>
+                    <!-- Начальный экран / Конец игры -->
+                    <div id="catcher-overlay" class="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                        <div class="text-6xl mb-3 animate-bounce">🧺🐱</div>
+                        <h4 id="catcher-overlay-title" class="text-2xl sm:text-3xl font-bold text-pinky-600 mb-2">Готова играть, Ева?</h4>
+                        <p id="catcher-overlay-msg" class="text-gray-600 mb-4 font-medium">Лови всех котиков, обезьянок и розочки, падающие с неба!</p>
+                        <button onclick="startCatcherGame()" class="btn-kawaii bg-pinky-500 hover:bg-pinky-600 text-white font-display font-bold text-xl px-8 py-3 rounded-2xl border-2 border-pinky-600">
+                            Играть сейчас! ✨
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Внешние кнопки управления -->
+                <div class="flex gap-6 mt-4">
+                    <button onmousedown="catcherMoveLeft=true" onmouseup="catcherMoveLeft=false" ontouchstart="catcherMoveLeft=true" ontouchend="catcherMoveLeft=false" class="btn-kawaii bg-pinky-200 active:bg-pinky-300 text-pinky-800 font-bold px-8 py-3 rounded-2xl text-2xl">
+                        ⬅️
+                    </button>
+                    <button onmousedown="catcherMoveRight=true" onmouseup="catcherMoveRight=false" ontouchstart="catcherMoveRight=true" ontouchend="catcherMoveRight=false" class="btn-kawaii bg-pinky-200 active:bg-pinky-300 text-pinky-800 font-bold px-8 py-3 rounded-2xl text-2xl">
+                        ➡️
+                    </button>
+                </div>
+            </div>
+
+            <!-- ИГРА 2: ОБЕЗЬЯНКА-ПРЫГУНЬЯ (RUNNER CANVAS) -->
+            <div id="game-container-monkey" class="hidden bg-white rounded-3xl p-4 sm:p-6 border-4 border-amber-300 shadow-xl flex flex-col items-center">
+                <div class="w-full flex flex-wrap justify-between items-center mb-3 gap-2">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-amber-600">🐵 Обезьянка-путешественница</h3>
+                        <p class="text-xs sm:text-sm text-gray-500">Нажимай на экран, кликай или жми Пробел, чтобы перепрыгивать препятствия и собирать бананы!</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="bg-amber-100 px-4 py-1.5 rounded-xl font-display font-bold text-amber-700">
+                            Очки: <span id="monkey-score">0</span>
+                        </div>
+                        <div class="bg-mint-100 px-4 py-1.5 rounded-xl font-display font-bold text-teal-700">
+                            Рекорд: <span id="monkey-best">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative w-full max-w-2xl h-[320px] sm:h-[380px] bg-gradient-to-b from-cyan-100 via-emerald-50 to-amber-100 rounded-2xl border-4 border-amber-200 overflow-hidden shadow-inner">
+                    <canvas id="monkeyCanvas"></canvas>
+                    <div id="monkey-overlay" class="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                        <div class="text-6xl mb-3 animate-bounce">🐵🍌</div>
+                        <h4 id="monkey-overlay-title" class="text-2xl sm:text-3xl font-bold text-amber-600 mb-2">Забег обезьянки!</h4>
+                        <p id="monkey-overlay-msg" class="text-gray-600 mb-4 font-medium">Помоги обезьянке перепрыгнуть брёвнышки и собрать золотые бананы!</p>
+                        <button onclick="startMonkeyGame()" class="btn-kawaii bg-amber-400 hover:bg-amber-500 text-amber-950 font-display font-bold text-xl px-8 py-3 rounded-2xl border-2 border-amber-500">
+                            Начать забег! 🍌
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button onclick="monkeyJump()" class="btn-kawaii bg-banana-400 hover:bg-banana-500 text-amber-950 font-display font-bold px-10 py-3 rounded-2xl text-xl border-2 border-amber-500">
+                        ПРЫЖОК! 🦘
+                    </button>
+                </div>
+            </div>
+
+            <!-- ИГРА 3: МИЛАЯ ИГРА НА ПАМЯТЬ -->
+            <div id="game-container-memory" class="hidden bg-white rounded-3xl p-4 sm:p-6 border-4 border-mint-300 shadow-xl flex flex-col items-center">
+                <div class="w-full flex flex-wrap justify-between items-center mb-4 gap-2">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-teal-600">🃏 Зверята и сердечки Евы</h3>
+                        <p class="text-xs sm:text-sm text-gray-500">Найди все пары милых котиков, обезьянок и розочек!</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-mint-100 px-4 py-1.5 rounded-xl font-display font-bold text-teal-700">
+                            Ходы: <span id="memory-moves">0</span>
+                        </div>
+                        <button onclick="initMemoryGame()" class="btn-kawaii bg-teal-500 text-white font-bold px-4 py-1.5 rounded-xl text-sm">
+                            Заново 🔄
+                        </button>
+                    </div>
+                </div>
+
+                <div id="memory-grid" class="grid grid-cols-4 gap-3 sm:gap-4 w-full max-w-md my-2">
+                    <!-- Карточки генерируются через JS -->
+                </div>
+
+                <div id="memory-win-banner" class="hidden mt-4 bg-pinky-100 border-2 border-pinky-300 rounded-2xl p-4 text-center w-full max-w-md animate-bounce">
+                    <p class="font-display font-bold text-xl text-pinky-600">Умница, Ева! Ты нашла все пары! 🎉💖</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 3: КОРОБОЧКА СЮРПРИЗОВ И ПОСЛАНИЙ -->
+        <section id="section-recadinhos" class="hidden space-y-6">
+            <div class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 border-4 border-amber-200 shadow-xl text-center max-w-2xl mx-auto">
+                <div class="text-6xl mb-4 animate-float">🎁✨</div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-pinky-600 mb-3">Особенное послание для Евы</h2>
+                <div id="surprise-box" class="bg-gradient-to-r from-pinky-100 via-lavender-100 to-banana-100 p-6 rounded-2xl border-2 border-pinky-300 min-h-[130px] flex flex-col items-center justify-center mb-6 shadow-inner">
+                    <p id="surprise-text" class="text-lg sm:text-xl font-bold text-gray-700 leading-relaxed">
+                        «Ева, ты такая же нежная, как мурлыкающий котёнок, и такая же лучезарная, как самое тёплое солнышко! 💕»
+                    </p>
+                </div>
+                <button onclick="generateNewSurprise()" class="btn-kawaii bg-gradient-to-r from-pinky-500 to-purple-500 text-white font-display font-bold text-lg px-8 py-4 rounded-2xl border-2 border-pinky-600 flex items-center gap-2 mx-auto">
+                    <span>🪄</span> Открыть новый милый сюрприз!
+                </button>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 4: РОМАНТИЧЕСКИЙ УГОЛОК ЕВЫ -->
+        <section id="section-romance" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <!-- Интерактивное любовное письмо -->
+                <div class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 border-4 border-rose-300 shadow-xl text-center flex flex-col justify-between">
+                    <div>
+                        <div class="text-5xl mb-3 animate-float">💌🌹</div>
+                        <h2 class="text-2xl font-bold text-rose-600 mb-2">Письмо любви для Евы</h2>
+                        <p class="text-sm text-gray-500 mb-4">Нажми на конвертик ниже, чтобы открыть нежное признание</p>
+                        
+                        <div id="love-letter-card" onclick="toggleLoveLetter(event)" class="cursor-pointer bg-gradient-to-br from-rose-100 via-pinky-100 to-rose-200 border-2 border-rose-300 rounded-2xl p-6 shadow-inner transition-all duration-300 hover:scale-[1.02]">
+                            <div id="letter-closed" class="py-4">
+                                <span class="text-5xl block mb-2">✉️</span>
+                                <span class="font-display font-bold text-rose-600 text-lg">Нажми, чтобы открыть письмо 💖</span>
+                            </div>
+                            <div id="letter-opened" class="hidden text-left space-y-3">
+                                <p class="font-display font-bold text-rose-600 text-lg">Дорогая Ева, 💕</p>
+                                <p class="text-gray-700 font-medium leading-relaxed text-sm sm:text-base">
+                                    Так же, как котики обожают тёплые солнечные лучики, а обезьянки радуются каждому мгновению, моё сердце наполняется нежностью и счастьем каждый раз, когда я думаю о тебе. Ты делаешь этот мир невероятно красивым и светлым! 🌹✨
+                                </p>
+                                <p class="text-right font-display font-bold text-pinky-600 text-sm">Со всей любовью и нежностью 💘</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="triggerRoseShower()" class="mt-6 btn-kawaii bg-gradient-to-r from-rose-500 to-pinky-500 text-white font-display font-bold py-3 px-6 rounded-2xl border-2 border-rose-600 flex items-center justify-center gap-2">
+                        <span>🌹</span> Дождь из лепестков и сердечек
+                    </button>
+                </div>
+
+                <!-- Волшебный букет и шкала любви -->
+                <div class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-8 border-4 border-pinky-300 shadow-xl text-center flex flex-col justify-between">
+                    <div>
+                        <div class="text-5xl mb-3 animate-float" style="animation-delay: 0.5s;">💐💘</div>
+                        <h2 class="text-2xl font-bold text-pinky-600 mb-2">Волшебный букет для Евы</h2>
+                        <p class="text-sm text-gray-500 mb-4">Нажимай на цветочки, чтобы собрать букет, полный любви</p>
+
+                        <div id="bouquet-display" class="min-h-[110px] bg-pinky-50 rounded-2xl border-2 border-dashed border-pinky-300 p-4 flex flex-wrap items-center justify-center gap-2 text-3xl mb-4">
+                            <span class="text-sm text-pinky-400 font-semibold" id="bouquet-placeholder">Твой букет ждёт прекрасные цветы... 🌸</span>
+                        </div>
+
+                        <div class="flex justify-center gap-2 flex-wrap mb-4">
+                            <button onclick="addFlowerToBouquet('🌹', 'Роза любви')" class="btn-kawaii bg-rose-100 hover:bg-rose-200 p-3 rounded-xl text-2xl border border-rose-300" title="Роза">🌹</button>
+                            <button onclick="addFlowerToBouquet('🌷', 'Нежный тюльпан')" class="btn-kawaii bg-pinky-100 hover:bg-pinky-200 p-3 rounded-xl text-2xl border border-pinky-300" title="Тюльпан">🌷</button>
+                            <button onclick="addFlowerToBouquet('🌸', 'Цветок сакуры')" class="btn-kawaii bg-purple-100 hover:bg-purple-200 p-3 rounded-xl text-2xl border border-purple-300" title="Сакура">🌸</button>
+                            <button onclick="addFlowerToBouquet('🌻', 'Солнечный подсолнух')" class="btn-kawaii bg-amber-100 hover:bg-amber-200 p-3 rounded-xl text-2xl border border-amber-300" title="Подсолнух">🌻</button>
+                            <button onclick="addFlowerToBouquet('💝', 'Подарок от всего сердца')" class="btn-kawaii bg-red-100 hover:bg-red-200 p-3 rounded-xl text-2xl border border-red-300" title="Сердечко">💝</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-rose-50 p-3 rounded-2xl border border-rose-200">
+                        <div class="flex justify-between text-xs font-bold text-rose-600 mb-1">
+                            <span>Уровень романтики и нежности</span>
+                            <span id="romance-percent">100% Бесконечно ♾️</span>
+                        </div>
+                        <div class="w-full bg-rose-200 rounded-full h-3 overflow-hidden">
+                            <div class="bg-gradient-to-r from-pinky-500 via-rose-500 to-red-500 h-full rounded-full animate-pulse" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Подвал -->
+    <footer class="relative z-10 text-center py-6 px-4 text-pinky-600 font-semibold text-sm">
+        <p>Сделано с огромной нежностью, котиками 🐱 и обезьянками 🐵 специально для <span class="font-bold underline">Евы</span> 💖</p>
+    </footer>
+
+    <!-- Всплывающее уведомление (замена alert) -->
+    <div id="toast-message" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-white border-4 border-pinky-400 rounded-2xl px-5 py-3 shadow-2xl flex items-center gap-3">
+        <span id="toast-emoji" class="text-2xl">🐱</span>
+        <span id="toast-text" class="font-display font-bold text-pinky-600">Мяу!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. СИСТЕМА МИЛЫХ ЗВУКОВ НА TONE.JS
+        // ==========================================
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.4 }
+                }).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) {
+                initAudio();
+                playCuteSound('pop');
+            }
+        }
+
+        function playCuteSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                initAudio();
+                const now = Tone.now();
+
+                if (type === 'meow') {
+                    synth.triggerAttackRelease("E5", "16n", now);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.08);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.18);
+                } else if (type === 'monkey') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                    synth.triggerAttackRelease("E5", "32n", now + 0.07);
+                    synth.triggerAttackRelease("C5", "32n", now + 0.14);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.21);
+                } else if (type === 'pop') {
+                    synth.triggerAttackRelease("A5", "32n", now);
+                } else if (type === 'coin') {
+                    synth.triggerAttackRelease("B5", "32n", now);
+                    synth.triggerAttackRelease("E6", "16n", now + 0.06);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
+                    synth.triggerAttackRelease(["D5", "F5", "A5"], "8n", now + 0.15);
+                    synth.triggerAttackRelease(["E5", "G5", "C6"], "4n", now + 0.3);
+                } else if (type === 'gameover') {
+                    synth.triggerAttackRelease("G4", "8n", now);
+                    synth.triggerAttackRelease("E4", "8n", now + 0.15);
+                    synth.triggerAttackRelease("C4", "4n", now + 0.3);
+                }
+            } catch (e) {
+                // Игнорируем ошибку, если браузер блокирует звук до взаимодействия
+            }
+        }
+
+        // ==========================================
+        // 2. ВИЗУАЛЬНЫЕ ЭФФЕКТЫ И НАВИГАЦИЯ
+        // ==========================================
+        let loveCount = 0;
+
+        function spawnHearts(event) {
+            const emojis = ['💖', '💕', '🌹', '💘', '💌', '🌸', '💝', '✨'];
+            const x = event.clientX || (event.touches && event.touches[0].clientX) || window.innerWidth / 2;
+            const y = event.clientY || (event.touches && event.touches[0].clientY) || window.innerHeight / 2;
+
+            for (let i = 0; i < 4; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-heart';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = (x + (Math.random() * 60 - 30)) + 'px';
+                el.style.top = (y + (Math.random() * 40 - 20)) + 'px';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1000);
+            }
+        }
+
+        function showToast(emoji, text) {
+            const toast = document.getElementById('toast-message');
+            document.getElementById('toast-emoji').textContent = emoji;
+            document.getElementById('toast-text').textContent = text;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2500);
+        }
+
+        function createBackgroundDecor() {
+            const container = document.getElementById('floating-bg-items');
+            const icons = ['🐱', '🐵', '🌹', '💌', '🌸', '💖', '💘', '🌷'];
+            for (let i = 0; i < 22; i++) {
+                const span = document.createElement('span');
+                span.textContent = icons[i % icons.length];
+                span.className = 'absolute text-2xl sm:text-3xl animate-float';
+                span.style.left = Math.random() * 95 + '%';
+                span.style.top = Math.random() * 95 + '%';
+                span.style.animationDelay = (Math.random() * 4) + 's';
+                span.style.animationDuration = (3 + Math.random() * 3) + 's';
+                container.appendChild(span);
+            }
+        }
+
+        function switchSection(sectionName) {
+            playCuteSound('pop');
+            const sections = ['amiguinhos', 'jogos', 'recadinhos', 'romance'];
+            sections.forEach(sec => {
+                document.getElementById('section-' + sec).classList.add('hidden');
+                document.getElementById('nav-' + sec).classList.remove('tab-active');
+            });
+            document.getElementById('section-' + sectionName).classList.remove('hidden');
+            document.getElementById('nav-' + sectionName).classList.add('tab-active');
+
+            if (sectionName === 'jogos') {
+                resizeAllCanvases();
+            }
+        }
+
+        // ==========================================
+        // 3. ГАЛЕРЕЯ ИНТЕРАКТИВНЫХ ДРУЗЕЙ ЕВЫ
+        // ==========================================
+        const cutePets = [
+            {
+                name: "Мими Пушистик",
+                species: "Кошечка",
+                emoji: "🐱",
+                bg: "bg-pinky-100",
+                border: "border-pinky-300",
+                sound: "meow",
+                phrase: "Мяу! Ты самая лучшая на свете, Ева! 💕",
+                hobby: "Спать на облачках из сладкой ваты"
+            },
+            {
+                name: "Кико Бананчик",
+                species: "Обезьянка",
+                emoji: "🐵",
+                bg: "bg-banana-100",
+                border: "border-amber-300",
+                sound: "monkey",
+                phrase: "У-у-а-а! Принёс волшебный бананчик для Евы! 🍌",
+                hobby: "Кувыркаться на радуге"
+            },
+            {
+                name: "Неко Звёздочка",
+                species: "Котик",
+                emoji: "😺",
+                bg: "bg-lavender-100",
+                border: "border-purple-300",
+                sound: "meow",
+                phrase: "Муррр... Улыбка Евы освещает весь день! ✨",
+                hobby: "Ловить сверкающих бабочек"
+            },
+            {
+                name: "Чико Непоседа",
+                species: "Обезьянка",
+                emoji: "🐒",
+                bg: "bg-mint-100",
+                border: "border-teal-300",
+                sound: "monkey",
+                phrase: "Урааа! Пойдём играть в мини-игры, Ева! 🎉",
+                hobby: "Танцевать под весёлую музыку"
+            },
+            {
+                name: "Луна Клубничка",
+                species: "Кошечка",
+                emoji: "😻",
+                bg: "bg-rose-100",
+                border: "border-rose-300",
+                sound: "meow",
+                phrase: "Глазки-сердечки каждый раз, когда вижу Еву! 💖",
+                hobby: "Есть клубничные пирожные"
+            },
+            {
+                name: "Зузу Соня",
+                species: "Обезьянка",
+                emoji: "🙈",
+                bg: "bg-orange-100",
+                border: "border-orange-300",
+                sound: "monkey",
+                phrase: "Ку-ку! Прятки с Евой — это так весело! 🌟",
+                hobby: "Играть в прятки"
+            }
+        ];
+
+        function renderPets() {
+            const grid = document.getElementById('pets-grid');
+            grid.innerHTML = '';
+            cutePets.forEach((pet, idx) => {
+                const card = document.createElement('div');
+                card.className = `${pet.bg} rounded-3xl p-6 border-4 ${pet.border} shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center text-center cursor-pointer transform hover:-translate-y-1`;
+                card.onclick = (e) => petAnimal(idx, e);
+
+                card.innerHTML = `
+                    <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center text-6xl shadow-inner mb-3 animate-wiggle border-2 ${pet.border}">
+                        ${pet.emoji}
+                    </div>
+                    <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/80 text-gray-600 mb-1">${pet.species}</span>
+                    <h3 class="text-2xl font-display font-bold text-gray-800 mb-1">${pet.name}</h3>
+                    <p class="text-sm text-gray-600 mb-4">✨ ${pet.hobby}</p>
+                    <button class="btn-kawaii bg-white text-pinky-600 font-display font-bold px-5 py-2 rounded-xl border-2 ${pet.border} text-sm w-full">
+                        Погладить 💖
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function petAnimal(index, event) {
+            const pet = cutePets[index];
+            loveCount++;
+            document.getElementById('love-counter').textContent = loveCount;
+            playCuteSound(pet.sound);
+            spawnHearts(event);
+            showToast(pet.emoji, pet.phrase);
+        }
+
+        // ==========================================
+        // 4. ИГРОВОЙ ЗАЛ — ПЕРЕКЛЮЧЕНИЕ И АДАПТИВНОСТЬ
+        // ==========================================
+        function selectGame(gameName) {
+            playCuteSound('pop');
+            ['catcher', 'monkey', 'memory'].forEach(g => {
+                document.getElementById('game-container-' + g).classList.add('hidden');
+            });
+            document.getElementById('game-container-' + gameName).classList.remove('hidden');
+            resizeAllCanvases();
+            if (gameName === 'memory' && document.getElementById('memory-grid').children.length === 0) {
+                initMemoryGame();
+            }
+        }
+
+        function resizeAllCanvases() {
+            resizeCatcherCanvas();
+            resizeMonkeyCanvas();
+        }
+
+        window.addEventListener('resize', resizeAllCanvases);
+
+        // ==========================================
+        // ИГРА 1: ПОЙМАЙ КОТИКОВ (CANVAS)
+        // ==========================================
+        const catcherCanvas = document.getElementById('catcherCanvas');
+        const catcherCtx = catcherCanvas.getContext('2d');
+        let catcherRunning = false;
+        let catcherScore = 0;
+        let catcherBest = 0;
+        let catcherItems = [];
+        let catcherBasket = { x: 150, y: 300, width: 75, height: 45 };
+        let catcherMoveLeft = false;
+        let catcherMoveRight = false;
+        let catcherAnimId = null;
+
+        function resizeCatcherCanvas() {
+            const rect = catcherCanvas.parentElement.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                catcherCanvas.width = rect.width;
+                catcherCanvas.height = rect.height;
+                catcherBasket.y = catcherCanvas.height - 55;
+                if (catcherBasket.x > catcherCanvas.width - catcherBasket.width) {
+                    catcherBasket.x = catcherCanvas.width / 2 - catcherBasket.width / 2;
+                }
+            }
+        }
+
+        function moveBasketToPointer(clientX) {
+            const rect = catcherCanvas.getBoundingClientRect();
+            const relX = clientX - rect.left;
+            catcherBasket.x = Math.max(0, Math.min(catcherCanvas.width - catcherBasket.width, relX - catcherBasket.width / 2));
+        }
+
+        catcherCanvas.addEventListener('mousemove', (e) => {
+            if (catcherRunning) moveBasketToPointer(e.clientX);
+        });
+        catcherCanvas.addEventListener('touchmove', (e) => {
+            if (catcherRunning && e.touches.length > 0) {
+                e.preventDefault();
+                moveBasketToPointer(e.touches[0].clientX);
+            }
+        }, { passive: false });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') catcherMoveLeft = true;
+            if (e.key === 'ArrowRight') catcherMoveRight = true;
+            if (e.code === 'Space' && !document.getElementById('game-container-monkey').classList.contains('hidden')) {
+                e.preventDefault();
+                monkeyJump();
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft') catcherMoveLeft = false;
+            if (e.key === 'ArrowRight') catcherMoveRight = false;
+        });
+
+        function startCatcherGame() {
+            resizeCatcherCanvas();
+            catcherScore = 0;
+            catcherItems = [];
+            catcherRunning = true;
+            document.getElementById('catcher-score').textContent = '0';
+            document.getElementById('catcher-overlay').classList.add('hidden');
+            playCuteSound('pop');
+            if (catcherAnimId) cancelAnimationFrame(catcherAnimId);
+            updateCatcherLoop();
+        }
+
+        function updateCatcherLoop() {
+            if (!catcherRunning) return;
+
+            catcherCtx.clearRect(0, 0, catcherCanvas.width, catcherCanvas.height);
+
+            const speed = 7;
+            if (catcherMoveLeft) catcherBasket.x = Math.max(0, catcherBasket.x - speed);
+            if (catcherMoveRight) catcherBasket.x = Math.min(catcherCanvas.width - catcherBasket.width, catcherBasket.x + speed);
+
+            if (Math.random() < 0.035) {
+                const types = [
+                    { emoji: '🐱', points: 10, bad: false },
+                    { emoji: '😻', points: 15, bad: false },
+                    { emoji: '🐵', points: 15, bad: false },
+                    { emoji: '🌹', points: 20, bad: false },
+                    { emoji: '💌', points: 25, bad: false },
+                    { emoji: '💖', points: 25, bad: false },
+                    { emoji: '🥦', points: 0, bad: true }
+                ];
+                const chosen = types[Math.floor(Math.random() * types.length)];
+                catcherItems.push({
+                    x: Math.random() * (catcherCanvas.width - 40) + 20,
+                    y: -30,
+                    speed: 2.5 + Math.random() * 2.5 + (catcherScore / 250),
+                    ...chosen
+                });
+            }
+
+            // Облачка
+            catcherCtx.font = "32px sans-serif";
+            catcherCtx.fillText("☁️", 40, 50);
+            catcherCtx.fillText("☁️", catcherCanvas.width - 90, 80);
+
+            // Корзинка Евы
+            catcherCtx.fillStyle = "#f06595";
+            catcherCtx.beginPath();
+            catcherCtx.roundRect(catcherBasket.x, catcherBasket.y, catcherBasket.width, catcherBasket.height, [8, 8, 22, 22]);
+            catcherCtx.fill();
+            catcherCtx.strokeStyle = "#fff";
+            catcherCtx.lineWidth = 3;
+            catcherCtx.stroke();
+
+            catcherCtx.fillStyle = "#fff";
+            catcherCtx.font = "bold 14px Rubik, sans-serif";
+            catcherCtx.textAlign = "center";
+            catcherCtx.fillText("Ева 💖", catcherBasket.x + catcherBasket.width / 2, catcherBasket.y + 27);
+
+            // Падающие предметы
+            catcherCtx.font = "34px sans-serif";
+            for (let i = catcherItems.length - 1; i >= 0; i--) {
+                const item = catcherItems[i];
+                item.y += item.speed;
+                catcherCtx.fillText(item.emoji, item.x, item.y);
+
+                if (
+                    item.y >= catcherBasket.y &&
+                    item.y <= catcherBasket.y + catcherBasket.height + 15 &&
+                    item.x >= catcherBasket.x - 10 &&
+                    item.x <= catcherBasket.x + catcherBasket.width + 10
+                ) {
+                    if (item.bad) {
+                        catcherRunning = false;
+                        playCuteSound('gameover');
+                        document.getElementById('catcher-overlay-title').textContent = "Ой! В корзинку попала брокколи! 🥦";
+                        document.getElementById('catcher-overlay-msg').textContent = `Ева набрала ${catcherScore} очков! Сыграем ещё раз?`;
+                        document.getElementById('catcher-overlay').classList.remove('hidden');
+                        return;
+                    } else {
+                        catcherScore += item.points;
+                        document.getElementById('catcher-score').textContent = catcherScore;
+                        if (catcherScore > catcherBest) {
+                            catcherBest = catcherScore;
+                            document.getElementById('catcher-best').textContent = catcherBest;
+                        }
+                        playCuteSound('coin');
+                        catcherItems.splice(i, 1);
+                        continue;
+                    }
+                }
+
+                if (item.y > catcherCanvas.height + 30) {
+                    catcherItems.splice(i, 1);
+                }
+            }
+
+            catcherAnimId = requestAnimationFrame(updateCatcherLoop);
+        }
+
+        // ==========================================
+        // ИГРА 2: ОБЕЗЬЯНКА-ПРЫГУНЬЯ (CANVAS)
+        // ==========================================
+        const monkeyCanvas = document.getElementById('monkeyCanvas');
+        const monkeyCtx = monkeyCanvas.getContext('2d');
+        let monkeyRunning = false;
+        let monkeyScore = 0;
+        let monkeyBest = 0;
+        let monkeyPlayer = { x: 60, y: 200, vy: 0, grounded: true, size: 42 };
+        let monkeyObstacles = [];
+        let monkeyBananas = [];
+        let monkeyFrame = 0;
+        let monkeyAnimId = null;
+
+        function resizeMonkeyCanvas() {
+            const rect = monkeyCanvas.parentElement.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                monkeyCanvas.width = rect.width;
+                monkeyCanvas.height = rect.height;
+                if (monkeyPlayer.grounded) {
+                    monkeyPlayer.y = monkeyCanvas.height - 70;
+                }
+            }
+        }
+
+        monkeyCanvas.addEventListener('mousedown', () => { if (monkeyRunning) monkeyJump(); });
+        monkeyCanvas.addEventListener('touchstart', (e) => {
+            if (monkeyRunning) {
+                e.preventDefault();
+                monkeyJump();
+            }
+        }, { passive: false });
+
+        function monkeyJump() {
+            if (!monkeyRunning) return;
+            if (monkeyPlayer.grounded) {
+                monkeyPlayer.vy = -13.5;
+                monkeyPlayer.grounded = false;
+                playCuteSound('monkey');
+            }
+        }
+
+        function startMonkeyGame() {
+            resizeMonkeyCanvas();
+            monkeyScore = 0;
+            monkeyFrame = 0;
+            monkeyObstacles = [];
+            monkeyBananas = [];
+            monkeyPlayer.y = monkeyCanvas.height - 70;
+            monkeyPlayer.vy = 0;
+            monkeyPlayer.grounded = true;
+            monkeyRunning = true;
+            document.getElementById('monkey-score').textContent = '0';
+            document.getElementById('monkey-overlay').classList.add('hidden');
+            playCuteSound('pop');
+            if (monkeyAnimId) cancelAnimationFrame(monkeyAnimId);
+            updateMonkeyLoop();
+        }
+
+        function updateMonkeyLoop() {
+            if (!monkeyRunning) return;
+            monkeyFrame++;
+            monkeyCtx.clearRect(0, 0, monkeyCanvas.width, monkeyCanvas.height);
+
+            const groundY = monkeyCanvas.height - 35;
+
+            // Зелёная полянка
+            monkeyCtx.fillStyle = "#63e6be";
+            monkeyCtx.fillRect(0, groundY, monkeyCanvas.width, 35);
+            monkeyCtx.fillStyle = "#38d9a9";
+            monkeyCtx.fillRect(0, groundY, monkeyCanvas.width, 6);
+
+            // Физика обезьянки
+            monkeyPlayer.vy += 0.65;
+            monkeyPlayer.y += monkeyPlayer.vy;
+
+            if (monkeyPlayer.y >= groundY - 38) {
+                monkeyPlayer.y = groundY - 38;
+                monkeyPlayer.vy = 0;
+                monkeyPlayer.grounded = true;
+            }
+
+            // Обезьянка
+            monkeyCtx.font = "44px sans-serif";
+            monkeyCtx.textAlign = "left";
+            monkeyCtx.fillText("🐵", monkeyPlayer.x, monkeyPlayer.y + 32);
+
+            const gameSpeed = 5 + Math.min(5, monkeyScore / 150);
+
+            if (monkeyFrame % 95 === 0) {
+                monkeyObstacles.push({
+                    x: monkeyCanvas.width + 20,
+                    y: groundY - 32,
+                    width: 30,
+                    height: 32,
+                    emoji: Math.random() > 0.5 ? "🪵" : "🌵"
+                });
+            }
+
+            if (monkeyFrame % 65 === 0) {
+                monkeyBananas.push({
+                    x: monkeyCanvas.width + 20,
+                    y: groundY - (60 + Math.random() * 80),
+                    emoji: "🍌"
+                });
+            }
+
+            // Бананы
+            monkeyCtx.font = "30px sans-serif";
+            for (let i = monkeyBananas.length - 1; i >= 0; i--) {
+                const b = monkeyBananas[i];
+                b.x -= gameSpeed;
+                monkeyCtx.fillText(b.emoji, b.x, b.y);
+
+                if (
+                    Math.abs((monkeyPlayer.x + 20) - (b.x + 15)) < 32 &&
+                    Math.abs((monkeyPlayer.y + 15) - (b.y - 10)) < 32
+                ) {
+                    monkeyScore += 20;
+                    playCuteSound('coin');
+                    monkeyBananas.splice(i, 1);
+                    continue;
+                }
+
+                if (b.x < -40) monkeyBananas.splice(i, 1);
+            }
+
+            // Препятствия
+            monkeyCtx.font = "34px sans-serif";
+            for (let i = monkeyObstacles.length - 1; i >= 0; i--) {
+                const obs = monkeyObstacles[i];
+                obs.x -= gameSpeed;
+                monkeyCtx.fillText(obs.emoji, obs.x, obs.y + 28);
+
+                if (
+                    monkeyPlayer.x + 32 > obs.x + 6 &&
+                    monkeyPlayer.x + 8 < obs.x + obs.width - 6 &&
+                    monkeyPlayer.y + 34 > obs.y + 6
+                ) {
+                    monkeyRunning = false;
+                    playCuteSound('gameover');
+                    document.getElementById('monkey-overlay-title').textContent = "Упс! Обезьянка споткнулась! 🙈";
+                    document.getElementById('monkey-overlay-msg').textContent = `Ева набрала ${monkeyScore} очков! Прыгнем ещё раз?`;
+                    document.getElementById('monkey-overlay').classList.remove('hidden');
+                    return;
+                }
+
+                if (obs.x < -40) {
+                    monkeyObstacles.splice(i, 1);
+                    monkeyScore += 5;
+                }
+            }
+
+            document.getElementById('monkey-score').textContent = monkeyScore;
+            if (monkeyScore > monkeyBest) {
+                monkeyBest = monkeyScore;
+                document.getElementById('monkey-best').textContent = monkeyBest;
+            }
+
+            monkeyAnimId = requestAnimationFrame(updateMonkeyLoop);
+        }
+
+        // ==========================================
+        // ИГРА 3: ИГРА НА ПАМЯТЬ
+        // ==========================================
+        const memoryEmojis = ['🐱', '🐵', '😻', '🌹', '💌', '💐', '💘', '💖'];
+        let memoryFlipped = [];
+        let memoryMatched = 0;
+        let memoryMoves = 0;
+        let memoryLock = false;
+
+        function initMemoryGame() {
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+            memoryFlipped = [];
+            memoryMatched = 0;
+            memoryMoves = 0;
+            memoryLock = false;
+            document.getElementById('memory-moves').textContent = '0';
+            document.getElementById('memory-win-banner').classList.add('hidden');
+
+            const deck = [...memoryEmojis, ...memoryEmojis].sort(() => Math.random() - 0.5);
+
+            deck.forEach((emoji, idx) => {
+                const card = document.createElement('button');
+                card.className = 'btn-kawaii aspect-square bg-gradient-to-br from-pinky-300 to-purple-300 rounded-2xl border-4 border-white flex items-center justify-center text-3xl sm:text-4xl shadow-md';
+                card.dataset.emoji = emoji;
+                card.dataset.index = idx;
+                card.innerHTML = '<span class="text-white text-2xl">❓</span>';
+                card.onclick = () => flipMemoryCard(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipMemoryCard(card) {
+            if (memoryLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+            playCuteSound('pop');
+            card.classList.add('flipped', 'bg-white');
+            card.classList.remove('from-pinky-300', 'to-purple-300');
+            card.innerHTML = `<span>${card.dataset.emoji}</span>`;
+            memoryFlipped.push(card);
+
+            if (memoryFlipped.length === 2) {
+                memoryMoves++;
+                document.getElementById('memory-moves').textContent = memoryMoves;
+                memoryLock = true;
+
+                const [c1, c2] = memoryFlipped;
+                if (c1.dataset.emoji === c2.dataset.emoji) {
+                    c1.classList.add('matched', 'border-mint-400', 'bg-mint-100');
+                    c2.classList.add('matched', 'border-mint-400', 'bg-mint-100');
+                    memoryMatched += 2;
+                    memoryFlipped = [];
+                    memoryLock = false;
+                    playCuteSound('coin');
+
+                    if (memoryMatched === memoryEmojis.length * 2) {
+                        playCuteSound('win');
+                        document.getElementById('memory-win-banner').classList.remove('hidden');
+                    }
+                } else {
+                    setTimeout(() => {
+                        [c1, c2].forEach(c => {
+                            c.classList.remove('flipped', 'bg-white');
+                            c.classList.add('from-pinky-300', 'to-purple-300');
+                            c.innerHTML = '<span class="text-white text-2xl">❓</span>';
+                        });
+                        memoryFlipped = [];
+                        memoryLock = false;
+                    }, 750);
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. КОРОБОЧКА СЮРПРИЗОВ ЕВЫ
+        // ==========================================
+        const surprises = [
+            "🌹 Ева, каждая секунда мыслей о тебе слаще, чем дождь из лепестков роз! 💕",
+            "🐱 Целая армия из 100 влюблённых котиков передаёт Еве самое нежное «Мур-мур»! 😻",
+            "💌 Секретное послание: Ты самая очаровательная, прекрасная и особенная во всей Вселенной, Ева! 💘",
+            "🐵 Король Обезьянок принёс огромный букет цветов и сердечек специально для Евы! 💐👑",
+            "✨ Романтическое напоминание: Ева, твоя улыбка освещает всё вокруг ярче звёзд на небе! 💖",
+            "🍓 Купон на самые крепкие объятия, тысячу поцелуев и бесконечную нежность для Евы! 🤗💞",
+            "🌸 Если бы у нежности и любви было имя, оно бы точно звучало как Ева! 🌷✨"
+        ];
+
+        function generateNewSurprise() {
+            playCuteSound('win');
+            const textEl = document.getElementById('surprise-text');
+            let nextText = surprises[Math.floor(Math.random() * surprises.length)];
+            while (nextText === textEl.textContent && surprises.length > 1) {
+                nextText = surprises[Math.floor(Math.random() * surprises.length)];
+            }
+            textEl.textContent = nextText;
+            loveCount += 3;
+            document.getElementById('love-counter').textContent = loveCount;
+            spawnHearts({ clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 });
+        }
+
+        // ==========================================
+        // 6. ФУНКЦИИ РОМАНТИЧЕСКОГО УГОЛКА
+        // ==========================================
+        let letterOpen = false;
+        function toggleLoveLetter(event) {
+            letterOpen = !letterOpen;
+            playCuteSound(letterOpen ? 'win' : 'pop');
+            document.getElementById('letter-closed').classList.toggle('hidden', letterOpen);
+            document.getElementById('letter-opened').classList.toggle('hidden', !letterOpen);
+            if (letterOpen) {
+                loveCount += 5;
+                document.getElementById('love-counter').textContent = loveCount;
+                spawnHearts(event);
+            }
+        }
+
+        function triggerRoseShower() {
+            playCuteSound('win');
+            loveCount += 10;
+            document.getElementById('love-counter').textContent = loveCount;
+            showToast('🌹', 'Дождь из роз и любви для Евы! 💘');
+
+            const romanticIcons = ['🌹', '💖', '🌸', '💘', '💌', '🌷', '💕'];
+            for (let i = 0; i < 28; i++) {
+                setTimeout(() => {
+                    const petal = document.createElement('div');
+                    petal.textContent = romanticIcons[Math.floor(Math.random() * romanticIcons.length)];
+                    petal.style.position = 'fixed';
+                    petal.style.left = Math.random() * 100 + 'vw';
+                    petal.style.top = '-40px';
+                    petal.style.fontSize = (1.4 + Math.random() * 1.2) + 'rem';
+                    petal.style.zIndex = '9999';
+                    petal.style.pointerEvents = 'none';
+                    petal.style.transition = 'transform 3s linear, opacity 3s ease-in';
+                    document.body.appendChild(petal);
+
+                    requestAnimationFrame(() => {
+                        petal.style.transform = `translateY(105vh) rotate(${Math.random() * 360}deg)`;
+                        petal.style.opacity = '0.2';
+                    });
+
+                    setTimeout(() => petal.remove(), 3100);
+                }, i * 80);
+            }
+        }
+
+        function addFlowerToBouquet(emoji, name) {
+            playCuteSound('coin');
+            const placeholder = document.getElementById('bouquet-placeholder');
+            if (placeholder) placeholder.remove();
+
+            const display = document.getElementById('bouquet-display');
+            if (display.children.length >= 18) {
+                display.innerHTML = '';
+            }
+
+            const flower = document.createElement('span');
+            flower.textContent = emoji;
+            flower.className = 'animate-bounce inline-block cursor-pointer hover:scale-125 transition-transform';
+            flower.title = name;
+            display.appendChild(flower);
+
+            loveCount += 2;
+            document.getElementById('love-counter').textContent = loveCount;
+            showToast(emoji, `${name} добавлен(а) в букет Евы! 💕`);
+        }
+
+        // ==========================================
+        // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ОКНА
+        // ==========================================
+        window.onload = function () {
+            createBackgroundDecor();
+            renderPets();
+            initMemoryGame();
+            resizeAllCanvases();
+        };
+    </script>
+</body>
+</html>
